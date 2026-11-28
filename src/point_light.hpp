@@ -6,7 +6,7 @@
 
 struct PointLight final {
   glm::vec3 position{};
-  glm::vec3 color{1.0F, 1.0F, 1.0F};
-  f32 intensity{1.0F};
+  glm::vec3 color{};
+  f32 intensity{};
   f32 range{};
 };
