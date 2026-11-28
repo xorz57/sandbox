@@ -14,6 +14,16 @@
 
 namespace platform {
 
+namespace {
+
+struct PixelFormat {
+  u32 internal_format{};
+  u32 format{};
+  u32 type{};
+};
+
+} // namespace
+
 Texture::~Texture() { Reset(); }
 
 Texture::Texture(Texture &&other) noexcept
