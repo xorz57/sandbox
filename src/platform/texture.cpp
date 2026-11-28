@@ -98,12 +98,12 @@ std::optional<Texture> Texture::Create(const std::filesystem::path &path, ColorS
 
   i32 previous_unpack_alignment{};
   glGetIntegerv(GL_UNPACK_ALIGNMENT, &previous_unpack_alignment);
+
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-  ScopeExit unpack_alignment_guard{[previous_unpack_alignment] {
-    glPixelStorei(GL_UNPACK_ALIGNMENT, previous_unpack_alignment);
-  }};
 
   glTextureSubImage2D(handle, 0, 0, 0, w, h, pixel_format.format, pixel_format.type, pixels);
+
+  glPixelStorei(GL_UNPACK_ALIGNMENT, previous_unpack_alignment);
 
   glTextureParameteri(handle, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   glTextureParameteri(handle, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
