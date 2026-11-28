@@ -162,10 +162,10 @@ int main() {
     platform::Renderer::SetClearColor({0.0F, 0.0F, 0.0F, 1.0F});
     platform::Renderer::Clear();
 
-    camera.aspect_ratio = static_cast<f32>(w) / static_cast<f32>(h);
+    const f32 aspect_ratio{static_cast<f32>(w) / static_cast<f32>(h)};
 
     const glm::mat4 view{camera.ComputeViewMatrix()};
-    const glm::mat4 projection{camera.ComputeProjectionMatrix()};
+    const glm::mat4 projection{camera.ComputeProjectionMatrix(aspect_ratio)};
 
     glBindVertexArray(vao);
 
