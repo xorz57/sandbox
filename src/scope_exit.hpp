@@ -5,13 +5,13 @@
 #include <utility>
 
 template <typename F>
-  requires std::invocable<F &>
+  requires std::invocable<F &> && std::is_nothrow_move_constructible_v<F>
 class [[nodiscard]] ScopeExit {
 public:
-  explicit ScopeExit(F f) noexcept(std::is_nothrow_move_constructible_v<F>)
+  explicit ScopeExit(F f) noexcept
       : m_f{std::move(f)} {}
 
-  ~ScopeExit() {
+  ~ScopeExit() noexcept {
     if (m_active) {
       m_f();
     }
