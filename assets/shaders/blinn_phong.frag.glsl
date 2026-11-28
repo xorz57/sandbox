@@ -57,7 +57,7 @@ vec3 calculate_point_light(PointLight light, vec3 normal, vec3 world_position, v
     window = w * w;
   }
 
-  const float attenuation = window / max(d2, 0.01 * 0.01);
+  const float attenuation = window / max(d2, 1.0);
 
   const float diffuse_factor = max(dot(normal, light_direction), 0.0);
   const float specular_factor = (diffuse_factor > 0.0) ? pow(max(dot(normal, halfway_direction), 0.0), 32.0) : 0.0;
