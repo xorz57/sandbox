@@ -2,9 +2,9 @@
 
 struct PointLight {
   vec3 position;
+  float range;
   vec3 color;
   float intensity;
-  float range;
 };
 
 struct DirectionalLight {

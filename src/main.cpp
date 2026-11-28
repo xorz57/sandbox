@@ -107,15 +107,15 @@ int main() {
   std::array<PointLight, 2> point_lights{
       PointLight{
           .position = {2.0F, 1.0F, 2.0F},
+          .range = 8.0F,
           .color = {0.0F, 1.0F, 0.0F},
           .intensity = 1.0F,
-          .range = 8.0F,
       },
       PointLight{
           .position = {-2.0F, 1.0F, -2.0F},
+          .range = 8.0F,
           .color = {0.0F, 0.0F, 1.0F},
           .intensity = 1.0F,
-          .range = 8.0F,
       },
   };
 
