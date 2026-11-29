@@ -43,7 +43,6 @@ std::optional<Context> Context::Create(const std::optional<Window> &window) {
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   if (gladLoadGL(reinterpret_cast<GLADloadfunc>(SDL_GL_GetProcAddress)) == 0) {
     spdlog::error("OpenGL: failed to initialize GLAD.");
-    SDL_GL_DestroyContext(context);
     return std::nullopt;
   }
 
