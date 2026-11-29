@@ -66,8 +66,8 @@ int main() {
     return EXIT_FAILURE;
   }
 
-  auto unlit_program{platform::Program::Create("assets/shaders/unlit")};
-  if (!unlit_program.has_value()) {
+  auto unlit_color_program{platform::Program::Create("assets/shaders/unlit_color")};
+  if (!unlit_color_program.has_value()) {
     return EXIT_FAILURE;
   }
 
@@ -173,15 +173,15 @@ int main() {
       mesh->Draw();
     }
 
-    unlit_program->Use();
-    unlit_program->SetUniform("u_projection", projection);
-    unlit_program->SetUniform("u_view", view);
+    unlit_color_program->Use();
+    unlit_color_program->SetUniform("u_projection", projection);
+    unlit_color_program->SetUniform("u_view", view);
 
     for (usize i{}; i < point_lights.size(); ++i) {
       glm::mat4 model{glm::mat4{1.0F}};
       model = glm::translate(model, point_lights.at(i).position);
-      unlit_program->SetUniform("u_model", model);
-      unlit_program->SetUniform("u_color", point_lights.at(i).color);
+      unlit_color_program->SetUniform("u_model", model);
+      unlit_color_program->SetUniform("u_color", point_lights.at(i).color);
       mesh->Draw();
     }
 
