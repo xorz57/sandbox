@@ -21,8 +21,8 @@ target_include_directories(sandbox PUBLIC src)
 target_sources(
   sandbox
   PRIVATE src/main.cpp
-          src/platform/buffer.cpp
           src/platform/context.cpp
+          src/platform/mesh.cpp
           src/platform/program.cpp
           src/platform/renderer.cpp
           src/platform/texture.cpp

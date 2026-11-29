@@ -3,22 +3,19 @@
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_keycode.h>
 #include <SDL3/SDL_timer.h>
-#include <glad/gl.h>
 #include <glm/ext/scalar_constants.hpp>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <spdlog/spdlog.h>
 
 #include <array>
-#include <cstddef>
 #include <cstdlib>
-#include <span>
 
 #include "camera.hpp"
 #include "directional_light.hpp"
 #include "mesh_data.hpp"
-#include "platform/buffer.hpp"
 #include "platform/context.hpp"
+#include "platform/mesh.hpp"
 #include "platform/program.hpp"
 #include "platform/renderer.hpp"
 #include "platform/texture.hpp"
@@ -27,7 +24,6 @@
 #include "primitives.hpp"
 #include "scope_exit.hpp"
 #include "types.hpp"
-#include "vertex.hpp"
 
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
 int main() {
@@ -55,39 +51,10 @@ int main() {
 
   const MeshData mesh_data{primitives::MakeCube()};
 
-  auto vbo{platform::Buffer::Create("vbo", std::as_bytes(std::span{mesh_data.vertices}))};
-  if (!vbo) {
+  auto mesh{platform::Mesh::Create(mesh_data.vertices, mesh_data.elements)};
+  if (!mesh) {
     return EXIT_FAILURE;
   }
-
-  auto ebo{platform::Buffer::Create("ebo", std::as_bytes(std::span{mesh_data.elements}))};
-  if (!ebo) {
-    return EXIT_FAILURE;
-  }
-
-  u32 vao{};
-  glCreateVertexArrays(1, &vao);
-  if (vao == 0) {
-    spdlog::error("OpenGL: failed to create vertex array.");
-    return EXIT_FAILURE;
-  }
-  const auto vao_guard{ScopeExit{[&] { glDeleteVertexArrays(1, &vao); }}};
-
-  glVertexArrayVertexBuffer(vao, 0, vbo->GetHandle(), 0, static_cast<i32>(sizeof(Vertex)));
-
-  glVertexArrayElementBuffer(vao, ebo->GetHandle());
-
-  glEnableVertexArrayAttrib(vao, 0);
-  glVertexArrayAttribFormat(vao, 0, 3, GL_FLOAT, GL_FALSE, static_cast<u32>(offsetof(Vertex, position)));
-  glVertexArrayAttribBinding(vao, 0, 0);
-
-  glEnableVertexArrayAttrib(vao, 1);
-  glVertexArrayAttribFormat(vao, 1, 3, GL_FLOAT, GL_FALSE, static_cast<u32>(offsetof(Vertex, normal)));
-  glVertexArrayAttribBinding(vao, 1, 0);
-
-  glEnableVertexArrayAttrib(vao, 2);
-  glVertexArrayAttribFormat(vao, 2, 2, GL_FLOAT, GL_FALSE, static_cast<u32>(offsetof(Vertex, uv)));
-  glVertexArrayAttribBinding(vao, 2, 0);
 
   auto texture{platform::Texture::Create("assets/textures/checkerboard.png", platform::Texture::ColorSpace::SRGB)};
   if (!texture.has_value()) {
@@ -167,8 +134,6 @@ int main() {
     const glm::mat4 view{camera.ComputeViewMatrix()};
     const glm::mat4 projection{camera.ComputeProjectionMatrix(aspect_ratio)};
 
-    glBindVertexArray(vao);
-
     texture->Bind(0);
 
     blinn_phong_program->Use();
@@ -195,7 +160,7 @@ int main() {
       model = glm::scale(model, {8.0F, 1.0F, 8.0F});
       blinn_phong_program->SetUniform("u_model", model);
       blinn_phong_program->SetUniform("u_normal_matrix", glm::transpose(glm::inverse(glm::mat3{model})));
-      glDrawElements(GL_TRIANGLES, static_cast<i32>(mesh_data.elements.size()), GL_UNSIGNED_INT, nullptr);
+      mesh->Draw();
     }
 
     {
@@ -205,7 +170,7 @@ int main() {
       model = glm::scale(model, {1.0F, 1.0F, 1.0F});
       blinn_phong_program->SetUniform("u_model", model);
       blinn_phong_program->SetUniform("u_normal_matrix", glm::transpose(glm::inverse(glm::mat3{model})));
-      glDrawElements(GL_TRIANGLES, static_cast<i32>(mesh_data.elements.size()), GL_UNSIGNED_INT, nullptr);
+      mesh->Draw();
     }
 
     unlit_program->Use();
@@ -217,7 +182,7 @@ int main() {
       model = glm::translate(model, point_lights.at(i).position);
       unlit_program->SetUniform("u_model", model);
       unlit_program->SetUniform("u_color", point_lights.at(i).color);
-      glDrawElements(GL_TRIANGLES, static_cast<i32>(mesh_data.elements.size()), GL_UNSIGNED_INT, nullptr);
+      mesh->Draw();
     }
 
     platform::Context::SwapBuffers(window);
