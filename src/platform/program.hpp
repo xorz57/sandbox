@@ -4,7 +4,7 @@
 
 #include <filesystem>
 #include <optional>
-#include <string_view>
+#include <string>
 #include <unordered_map>
 
 #include "types.hpp"
@@ -54,7 +54,7 @@ private:
   void Reset();
 
   u32 m_handle;
-  mutable std::unordered_map<std::string_view, i32> m_uniform_locations;
+  mutable std::unordered_map<std::string, i32> m_uniform_locations;
 };
 
 } // namespace platform
