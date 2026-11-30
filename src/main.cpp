@@ -1,5 +1,6 @@
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_keycode.h>
 #include <SDL3/SDL_timer.h>
@@ -10,6 +11,7 @@
 
 #include <array>
 #include <cstdlib>
+#include <filesystem>
 
 #include "camera.hpp"
 #include "directional_light.hpp"
@@ -32,6 +34,14 @@ int main() {
     return EXIT_FAILURE;
   }
   const auto sdl_guard{ScopeExit{[] { SDL_Quit(); }}};
+
+  // Assets are copied next to the executable at build time, so resolve them from there.
+  const char *base_path{SDL_GetBasePath()};
+  if (base_path == nullptr) {
+    spdlog::error("SDL: failed to get base path: {}.", SDL_GetError());
+    return EXIT_FAILURE;
+  }
+  const std::filesystem::path assets_dir{std::filesystem::path{base_path} / "assets"};
 
   auto window{platform::Window::Create("sandbox", 1'280, 720)};
   if (!window) {
@@ -56,17 +66,17 @@ int main() {
     return EXIT_FAILURE;
   }
 
-  auto texture{platform::Texture::Create("assets/textures/checkerboard.png", platform::Texture::ColorSpace::SRGB)};
+  auto texture{platform::Texture::Create(assets_dir / "textures/checkerboard.png", platform::Texture::ColorSpace::SRGB)};
   if (!texture.has_value()) {
     return EXIT_FAILURE;
   }
 
-  auto blinn_phong_program{platform::Program::Create("assets/shaders/blinn_phong")};
+  auto blinn_phong_program{platform::Program::Create(assets_dir / "shaders/blinn_phong")};
   if (!blinn_phong_program.has_value()) {
     return EXIT_FAILURE;
   }
 
-  auto unlit_color_program{platform::Program::Create("assets/shaders/unlit_color")};
+  auto unlit_color_program{platform::Program::Create(assets_dir / "shaders/unlit_color")};
   if (!unlit_color_program.has_value()) {
     return EXIT_FAILURE;
   }
