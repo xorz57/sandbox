@@ -9,9 +9,9 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <spdlog/spdlog.h>
 
-#include <array>
 #include <cstdlib>
 #include <filesystem>
+#include <vector>
 
 #include "camera.hpp"
 #include "directional_light.hpp"
@@ -41,7 +41,8 @@ int main() {
     spdlog::error("SDL: failed to get base path: {}.", SDL_GetError());
     return EXIT_FAILURE;
   }
-  const std::filesystem::path assets_dir{std::filesystem::path{base_path} / "assets"};
+  const std::filesystem::path shaders_dir{std::filesystem::path{base_path} / "assets/shaders"};
+  const std::filesystem::path textures_dir{std::filesystem::path{base_path} / "assets/textures"};
 
   auto window{platform::Window::Create("sandbox", 1'280, 720)};
   if (!window) {
@@ -66,22 +67,22 @@ int main() {
     return EXIT_FAILURE;
   }
 
-  auto texture{platform::Texture::Create(assets_dir / "textures/checkerboard.png", platform::Texture::ColorSpace::SRGB)};
+  auto texture{platform::Texture::Create(textures_dir / "checkerboard.png", platform::Texture::ColorSpace::SRGB)};
   if (!texture.has_value()) {
     return EXIT_FAILURE;
   }
 
-  auto blinn_phong_program{platform::Program::Create(assets_dir / "shaders/blinn_phong")};
-  if (!blinn_phong_program.has_value()) {
+  auto lit_program{platform::Program::Create(shaders_dir / "lit")};
+  if (!lit_program.has_value()) {
     return EXIT_FAILURE;
   }
 
-  auto unlit_color_program{platform::Program::Create(assets_dir / "shaders/unlit_color")};
-  if (!unlit_color_program.has_value()) {
+  auto unlit_program{platform::Program::Create(shaders_dir / "unlit")};
+  if (!unlit_program.has_value()) {
     return EXIT_FAILURE;
   }
 
-  std::array<PointLight, 2> point_lights{
+  std::vector<PointLight> point_lights{
       PointLight{
           .position = {2.0F, 1.0F, 2.0F},
           .range = 8.0F,
@@ -146,30 +147,30 @@ int main() {
 
     texture->Bind(0);
 
-    blinn_phong_program->Use();
-    blinn_phong_program->SetUniform("u_projection", projection);
-    blinn_phong_program->SetUniform("u_view", view);
-    blinn_phong_program->SetUniform("u_texture", 0);
-    blinn_phong_program->SetUniform("u_point_lights[0].position", point_lights.at(0).position);
-    blinn_phong_program->SetUniform("u_point_lights[0].color", point_lights.at(0).color);
-    blinn_phong_program->SetUniform("u_point_lights[0].intensity", point_lights.at(0).intensity);
-    blinn_phong_program->SetUniform("u_point_lights[0].range", point_lights.at(0).range);
-    blinn_phong_program->SetUniform("u_point_lights[1].position", point_lights.at(1).position);
-    blinn_phong_program->SetUniform("u_point_lights[1].color", point_lights.at(1).color);
-    blinn_phong_program->SetUniform("u_point_lights[1].intensity", point_lights.at(1).intensity);
-    blinn_phong_program->SetUniform("u_point_lights[1].range", point_lights.at(1).range);
-    blinn_phong_program->SetUniform("u_directional_light.direction", directional_light.direction);
-    blinn_phong_program->SetUniform("u_directional_light.color", directional_light.color);
-    blinn_phong_program->SetUniform("u_directional_light.intensity", directional_light.intensity);
-    blinn_phong_program->SetUniform("u_ambient_light", ambient_light);
-    blinn_phong_program->SetUniform("u_camera_position", camera.position);
+    lit_program->Use();
+    lit_program->SetUniform("u_projection", projection);
+    lit_program->SetUniform("u_view", view);
+    lit_program->SetUniform("u_texture", 0);
+    lit_program->SetUniform("u_point_lights[0].position", point_lights.at(0).position);
+    lit_program->SetUniform("u_point_lights[0].color", point_lights.at(0).color);
+    lit_program->SetUniform("u_point_lights[0].intensity", point_lights.at(0).intensity);
+    lit_program->SetUniform("u_point_lights[0].range", point_lights.at(0).range);
+    lit_program->SetUniform("u_point_lights[1].position", point_lights.at(1).position);
+    lit_program->SetUniform("u_point_lights[1].color", point_lights.at(1).color);
+    lit_program->SetUniform("u_point_lights[1].intensity", point_lights.at(1).intensity);
+    lit_program->SetUniform("u_point_lights[1].range", point_lights.at(1).range);
+    lit_program->SetUniform("u_directional_light.direction", directional_light.direction);
+    lit_program->SetUniform("u_directional_light.color", directional_light.color);
+    lit_program->SetUniform("u_directional_light.intensity", directional_light.intensity);
+    lit_program->SetUniform("u_ambient_light", ambient_light);
+    lit_program->SetUniform("u_camera_position", camera.position);
 
     {
       glm::mat4 model{glm::mat4{1.0F}};
       model = glm::translate(model, {0.0F, -0.5F, 0.0F});
       model = glm::scale(model, {8.0F, 1.0F, 8.0F});
-      blinn_phong_program->SetUniform("u_model", model);
-      blinn_phong_program->SetUniform("u_normal_matrix", glm::transpose(glm::inverse(glm::mat3{model})));
+      lit_program->SetUniform("u_model", model);
+      lit_program->SetUniform("u_normal_matrix", glm::transpose(glm::inverse(glm::mat3{model})));
       mesh->Draw();
     }
 
@@ -178,20 +179,20 @@ int main() {
       model = glm::translate(model, {0.0F, 2.0F, 0.0F});
       model = glm::rotate(model, time, {1.0F, 1.0F, 1.0F});
       model = glm::scale(model, {1.0F, 1.0F, 1.0F});
-      blinn_phong_program->SetUniform("u_model", model);
-      blinn_phong_program->SetUniform("u_normal_matrix", glm::transpose(glm::inverse(glm::mat3{model})));
+      lit_program->SetUniform("u_model", model);
+      lit_program->SetUniform("u_normal_matrix", glm::transpose(glm::inverse(glm::mat3{model})));
       mesh->Draw();
     }
 
-    unlit_color_program->Use();
-    unlit_color_program->SetUniform("u_projection", projection);
-    unlit_color_program->SetUniform("u_view", view);
+    unlit_program->Use();
+    unlit_program->SetUniform("u_projection", projection);
+    unlit_program->SetUniform("u_view", view);
 
     for (usize i{}; i < point_lights.size(); ++i) {
       glm::mat4 model{glm::mat4{1.0F}};
       model = glm::translate(model, point_lights.at(i).position);
-      unlit_color_program->SetUniform("u_model", model);
-      unlit_color_program->SetUniform("u_color", point_lights.at(i).color);
+      unlit_program->SetUniform("u_model", model);
+      unlit_program->SetUniform("u_color", point_lights.at(i).color);
       mesh->Draw();
     }
 
