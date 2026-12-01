@@ -5,9 +5,9 @@
 #include <cstddef>
 
 struct Vertex final {
-  glm::vec3 position{};
-  glm::vec3 normal{};
-  glm::vec2 uv{};
+  glm::vec3 position{}; // 12 Bytes
+  glm::vec3 normal{};   // 12 Bytes
+  glm::vec2 uv{};       // 8 Bytes
 };
 
 static_assert(sizeof(Vertex) == 32);

@@ -5,7 +5,7 @@
 #include "types.hpp"
 
 struct DirectionalLight final {
-  glm::vec3 direction{};
-  glm::vec3 color{};
-  f32 intensity{};
+  glm::vec3 direction{}; // 12 Bytes
+  glm::vec3 color{};     // 12 Bytes
+  f32 intensity{};       // 4 Bytes
 };

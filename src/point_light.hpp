@@ -7,10 +7,10 @@
 #include "types.hpp"
 
 struct PointLight final {
-  glm::vec3 position{};
-  f32 range{};
-  glm::vec3 color{};
-  f32 intensity{};
+  glm::vec3 position{}; // 12 Bytes
+  f32 range{};          // 4 Bytes
+  glm::vec3 color{};    // 12 Bytes
+  f32 intensity{};      // 4 Bytes
 };
 
 static_assert(sizeof(PointLight) == 32);
