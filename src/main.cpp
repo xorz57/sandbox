@@ -27,7 +27,6 @@
 #include "scope_exit.hpp"
 #include "types.hpp"
 
-// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 int main() {
   if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
     spdlog::error("SDL: failed to initialize: {}.", SDL_GetError());
@@ -35,7 +34,6 @@ int main() {
   }
   const auto sdl_guard{ScopeExit{[] { SDL_Quit(); }}};
 
-  // Assets are copied next to the executable at build time, so resolve them from there.
   const char *base_path{SDL_GetBasePath()};
   if (base_path == nullptr) {
     spdlog::error("SDL: failed to get base path: {}.", SDL_GetError());
