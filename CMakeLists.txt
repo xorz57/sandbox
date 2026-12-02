@@ -16,10 +16,10 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 include(ClangTidy)
 include(CopyAssets)
 
-add_executable(sandbox)
-target_include_directories(sandbox PUBLIC src)
+add_executable(${PROJECT_NAME})
+target_include_directories(${PROJECT_NAME} PUBLIC src)
 target_sources(
-  sandbox
+  ${PROJECT_NAME}
   PRIVATE src/main.cpp
           src/platform/context.cpp
           src/platform/mesh.cpp
@@ -30,10 +30,10 @@ target_sources(
           src/camera.cpp
           src/primitives.cpp)
 
-target_link_libraries(sandbox PRIVATE glad::glad)
-target_link_libraries(sandbox PRIVATE glm::glm)
-target_link_libraries(sandbox PRIVATE SDL3::SDL3)
-target_link_libraries(sandbox PRIVATE spdlog::spdlog)
-target_link_libraries(sandbox PRIVATE stb::image)
+target_link_libraries(${PROJECT_NAME} PRIVATE glad::glad)
+target_link_libraries(${PROJECT_NAME} PRIVATE glm::glm)
+target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)
+target_link_libraries(${PROJECT_NAME} PRIVATE spdlog::spdlog)
+target_link_libraries(${PROJECT_NAME} PRIVATE stb::image)
 
-target_copy_assets(sandbox "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+target_copy_assets(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/assets")

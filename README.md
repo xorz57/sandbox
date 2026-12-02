@@ -4,8 +4,6 @@ A project built on [SDL3](https://wiki.libsdl.org/SDL3/README-linux#build-depend
 
 ## Building
 
-Fetch submodules once before the first build:
-
 ```sh
 git submodule update --init --recursive
 ```
