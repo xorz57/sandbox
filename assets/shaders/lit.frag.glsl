@@ -15,7 +15,7 @@ struct DirectionalLight {
 
 #define MAX_POINT_LIGHTS 2
 
-uniform sampler2D u_texture;
+uniform sampler2D u_diffuse_texture;
 uniform PointLight u_point_lights[MAX_POINT_LIGHTS];
 uniform DirectionalLight u_directional_light;
 uniform vec3 u_ambient_light;
@@ -49,15 +49,15 @@ vec3 calculate_point_light(PointLight light, vec3 normal, vec3 world_position, v
   const float d = distance(light.position, world_position);
   const float d2 = d * d;
 
-  float window = 1.0;
+  float w2 = 1.0;
   if (light.range > 0.0) {
     const float r = clamp(d / light.range, 0.0, 1.0);
     const float r4 = r * r * r * r;
     const float w = 1.0 - r4;
-    window = w * w;
+    w2 = w * w;
   }
 
-  const float attenuation = window / max(d2, 1.0);
+  const float attenuation = w2 / max(d2, 1.0);
 
   const float diffuse_factor = max(dot(normal, light_direction), 0.0);
   const float specular_factor = (diffuse_factor > 0.0) ? pow(max(dot(normal, halfway_direction), 0.0), 32.0) : 0.0;
@@ -75,7 +75,7 @@ void main() {
 
   const vec3 view_direction = normalize(u_camera_position - v_world_position);
 
-  const vec3 albedo = texture(u_texture, v_uv).rgb;
+  const vec3 albedo = texture(u_diffuse_texture, v_uv).rgb;
 
   vec3 color = u_ambient_light * albedo;
 

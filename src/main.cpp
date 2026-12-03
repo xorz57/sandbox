@@ -27,6 +27,13 @@
 #include "scope_exit.hpp"
 #include "types.hpp"
 
+using platform::Context;
+using platform::Mesh;
+using platform::Program;
+using platform::Renderer;
+using platform::Texture;
+using platform::Window;
+
 int main() {
   if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
     spdlog::error("SDL: failed to initialize: {}.", SDL_GetError());
@@ -39,43 +46,42 @@ int main() {
     spdlog::error("SDL: failed to get base path: {}.", SDL_GetError());
     return EXIT_FAILURE;
   }
-  const std::filesystem::path shaders_dir{std::filesystem::path{base_path} / "assets/shaders"};
-  const std::filesystem::path textures_dir{std::filesystem::path{base_path} / "assets/textures"};
+  const std::filesystem::path assets_dir{std::filesystem::path{base_path} / "assets"};
 
-  auto window{platform::Window::Create("sandbox", 1'280, 720)};
+  auto window{Window::Create("sandbox", 1'280, 720)};
   if (!window) {
     return EXIT_FAILURE;
   }
 
-  auto context{platform::Context::Create(window)};
+  auto context{Context::Create(window)};
   if (!context) {
     return EXIT_FAILURE;
   }
 
-  platform::Context::SetVSync(platform::Context::VSyncMode::Enabled);
+  Context::SetVSync(Context::VSyncMode::Enabled);
 
   window->Show();
 
-  platform::Renderer::SetMultisampling(true);
+  Renderer::SetMultisampling(true);
 
   const MeshData mesh_data{primitives::MakeCube()};
 
-  auto mesh{platform::Mesh::Create(mesh_data.vertices, mesh_data.elements)};
+  auto mesh{Mesh::Create(mesh_data.vertices, mesh_data.elements)};
   if (!mesh) {
     return EXIT_FAILURE;
   }
 
-  auto texture{platform::Texture::Create(textures_dir / "checkerboard.png", platform::Texture::ColorSpace::SRGB)};
-  if (!texture.has_value()) {
+  auto diffuse_texture{Texture::Create(assets_dir / "textures/checkerboard.png", Texture::ColorSpace::SRGB)};
+  if (!diffuse_texture.has_value()) {
     return EXIT_FAILURE;
   }
 
-  auto lit_program{platform::Program::Create(shaders_dir / "lit")};
+  auto lit_program{Program::Create(assets_dir / "shaders/lit")};
   if (!lit_program.has_value()) {
     return EXIT_FAILURE;
   }
 
-  auto unlit_program{platform::Program::Create(shaders_dir / "unlit")};
+  auto unlit_program{Program::Create(assets_dir / "shaders/unlit")};
   if (!unlit_program.has_value()) {
     return EXIT_FAILURE;
   }
@@ -130,25 +136,25 @@ int main() {
 
     const auto [w, h]{window->GetSize()};
 
-    platform::Renderer::SetFaceCulling(true);
-    platform::Renderer::SetDepthTesting(true);
-    platform::Renderer::SetFramebufferSRGB(true);
+    Renderer::SetFaceCulling(true);
+    Renderer::SetDepthTesting(true);
+    Renderer::SetFramebufferSRGB(true);
 
-    platform::Renderer::SetViewport(0, 0, w, h);
-    platform::Renderer::SetClearColor({0.0F, 0.0F, 0.0F, 1.0F});
-    platform::Renderer::Clear();
+    Renderer::SetViewport(0, 0, w, h);
+    Renderer::SetClearColor({0.0F, 0.0F, 0.0F, 1.0F});
+    Renderer::Clear();
 
     const f32 aspect_ratio{static_cast<f32>(w) / static_cast<f32>(h)};
 
     const glm::mat4 view{camera.ComputeViewMatrix()};
     const glm::mat4 projection{camera.ComputeProjectionMatrix(aspect_ratio)};
 
-    texture->Bind(0);
+    diffuse_texture->Bind(0);
 
     lit_program->Use();
     lit_program->SetUniform("u_projection", projection);
     lit_program->SetUniform("u_view", view);
-    lit_program->SetUniform("u_texture", 0);
+    lit_program->SetUniform("u_diffuse_texture", 0);
     lit_program->SetUniform("u_point_lights[0].position", point_lights.at(0).position);
     lit_program->SetUniform("u_point_lights[0].color", point_lights.at(0).color);
     lit_program->SetUniform("u_point_lights[0].intensity", point_lights.at(0).intensity);
@@ -194,7 +200,7 @@ int main() {
       mesh->Draw();
     }
 
-    platform::Context::SwapBuffers(window);
+    Context::SwapBuffers(window);
   }
 
   return EXIT_SUCCESS;
