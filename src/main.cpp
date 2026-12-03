@@ -93,7 +93,7 @@ int main() {
     return EXIT_FAILURE;
   }
 
-  std::vector<PointLight> point_lights{
+  const std::vector<PointLight> point_lights{
       PointLight{
           .position = {2.0F, 1.0F, 2.0F},
           .range = 8.0F,
