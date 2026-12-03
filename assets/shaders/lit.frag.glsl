@@ -19,6 +19,8 @@ struct DirectionalLight {
 uniform sampler2D u_diffuse_texture;
 uniform PointLight u_point_lights[MAX_POINT_LIGHTS];
 uniform DirectionalLight u_directional_lights[MAX_DIRECTIONAL_LIGHTS];
+uniform int u_point_light_count;
+uniform int u_directional_light_count;
 uniform vec3 u_ambient_light;
 uniform vec3 u_camera_position;
 
@@ -80,10 +82,10 @@ void main() {
 
   vec3 color = u_ambient_light * albedo;
 
-  for(int i = 0; i < MAX_DIRECTIONAL_LIGHTS; i++) {
+  for(int i = 0; i < u_directional_light_count; i++) {
     color += calculate_directional_light(u_directional_lights[i], world_normal, view_direction, albedo);
   }
-  for(int i = 0; i < MAX_POINT_LIGHTS; i++) {
+  for(int i = 0; i < u_point_light_count; i++) {
     color += calculate_point_light(u_point_lights[i], world_normal, v_world_position, view_direction, albedo);
   }
 

@@ -91,7 +91,7 @@ int main() {
       PointLight{
           .position = {2.0F, 1.0F, 2.0F},
           .range = 8.0F,
-          .color = {0.0F, 1.0F, 0.0F},
+          .color = {1.0F, 0.0F, 0.0F},
           .intensity = 1.0F,
       },
       PointLight{
@@ -103,14 +103,14 @@ int main() {
   };
 
   const std::vector<DirectionalLight> directional_lights{
-      DirectionalLight{
-          .direction = {0.0F, -1.0F, 0.0F},
-          .color = {1.0F, 1.0F, 1.0F},
-          .intensity = 1.0F,
-      },
+      // DirectionalLight{
+      //     .direction = {0.0F, -1.0F, 0.0F},
+      //     .color = {1.0F, 1.0F, 1.0F},
+      //     .intensity = 1.0F,
+      // },
   };
 
-  const glm::vec3 ambient_light{0.02F, 0.02F, 0.02F};
+  const glm::vec3 ambient_light{0.03F, 0.03F, 0.03F};
 
   Camera camera{.position = {0.0F, 2.0F, 8.0F}};
 
@@ -158,6 +158,8 @@ int main() {
     lit_program->SetUniform("u_projection", projection);
     lit_program->SetUniform("u_view", view);
     lit_program->SetUniform("u_diffuse_texture", 0);
+    lit_program->SetUniform("u_point_light_count", static_cast<i32>(point_lights.size()));
+    lit_program->SetUniform("u_directional_light_count", static_cast<i32>(directional_lights.size()));
     for (usize i{}; i < point_lights.size(); ++i) {
       const std::string light_uniform{"u_point_lights[" + std::to_string(i) + "]."};
       lit_program->SetUniform(light_uniform + "position", point_lights.at(i).position);
