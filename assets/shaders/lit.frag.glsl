@@ -16,13 +16,17 @@ struct DirectionalLight {
 #define MAX_POINT_LIGHTS 2
 #define MAX_DIRECTIONAL_LIGHTS 2
 
-uniform sampler2D u_diffuse_texture;
-uniform PointLight u_point_lights[MAX_POINT_LIGHTS];
-uniform DirectionalLight u_directional_lights[MAX_DIRECTIONAL_LIGHTS];
-uniform int u_point_light_count;
-uniform int u_directional_light_count;
-uniform vec3 u_ambient_light;
 uniform vec3 u_camera_position;
+
+uniform sampler2D u_diffuse_texture;
+
+uniform vec3 u_ambient_light;
+
+uniform int u_point_light_count;
+uniform PointLight u_point_lights[MAX_POINT_LIGHTS];
+
+uniform int u_directional_light_count;
+uniform DirectionalLight u_directional_lights[MAX_DIRECTIONAL_LIGHTS];
 
 in vec3 v_world_position;
 in vec3 v_world_normal;

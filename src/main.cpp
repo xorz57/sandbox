@@ -93,6 +93,8 @@ int main() {
     return EXIT_FAILURE;
   }
 
+  const glm::vec3 ambient_light{0.03F, 0.03F, 0.03F};
+
   const std::vector<PointLight> point_lights{
       PointLight{
           .position = {2.0F, 1.0F, 2.0F},
@@ -115,8 +117,6 @@ int main() {
       //     .intensity = 1.0F,
       // },
   };
-
-  const glm::vec3 ambient_light{0.03F, 0.03F, 0.03F};
 
   Camera camera{.position = {0.0F, 2.0F, 8.0F}};
 
@@ -163,9 +163,14 @@ int main() {
     lit_program->Use();
     lit_program->SetUniform("u_projection", projection);
     lit_program->SetUniform("u_view", view);
+
+    lit_program->SetUniform("u_camera_position", camera.position);
+
     lit_program->SetUniform("u_diffuse_texture", 0);
+
+    lit_program->SetUniform("u_ambient_light", ambient_light);
+
     lit_program->SetUniform("u_point_light_count", static_cast<i32>(point_lights.size()));
-    lit_program->SetUniform("u_directional_light_count", static_cast<i32>(directional_lights.size()));
     for (usize i{}; i < point_lights.size(); ++i) {
       const std::string light_uniform{"u_point_lights[" + std::to_string(i) + "]."};
       lit_program->SetUniform(light_uniform + "position", point_lights.at(i).position);
@@ -173,14 +178,14 @@ int main() {
       lit_program->SetUniform(light_uniform + "intensity", point_lights.at(i).intensity);
       lit_program->SetUniform(light_uniform + "range", point_lights.at(i).range);
     }
+
+    lit_program->SetUniform("u_directional_light_count", static_cast<i32>(directional_lights.size()));
     for (usize i{}; i < directional_lights.size(); ++i) {
       const std::string light_uniform{"u_directional_lights[" + std::to_string(i) + "]."};
       lit_program->SetUniform(light_uniform + "direction", directional_lights.at(i).direction);
       lit_program->SetUniform(light_uniform + "color", directional_lights.at(i).color);
       lit_program->SetUniform(light_uniform + "intensity", directional_lights.at(i).intensity);
     }
-    lit_program->SetUniform("u_ambient_light", ambient_light);
-    lit_program->SetUniform("u_camera_position", camera.position);
 
     {
       glm::mat4 model{glm::mat4{1.0F}};
@@ -201,6 +206,7 @@ int main() {
     }
 
     unlit_program->Use();
+
     unlit_program->SetUniform("u_projection", projection);
     unlit_program->SetUniform("u_view", view);
 
