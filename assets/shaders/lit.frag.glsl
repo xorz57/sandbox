@@ -34,7 +34,7 @@ in vec2 v_uv;
 
 out vec4 f_color;
 
-vec3 calculate_directional_light(DirectionalLight light, vec3 normal, vec3 view_direction, vec3 albedo) {
+vec3 calculate_directional_light(DirectionalLight light, vec3 normal, vec3 view_direction, vec3 diffuse_color) {
   const vec3 light_direction = normalize(-light.direction);
   const vec3 halfway_direction = normalize(light_direction + view_direction);
 
@@ -43,13 +43,13 @@ vec3 calculate_directional_light(DirectionalLight light, vec3 normal, vec3 view_
 
   const vec3 radiance = light.color * light.intensity;
 
-  const vec3 diffuse = radiance * diffuse_factor * albedo;
+  const vec3 diffuse = radiance * diffuse_factor * diffuse_color;
   const vec3 specular = radiance * specular_factor;
 
   return diffuse + specular;
 }
 
-vec3 calculate_point_light(PointLight light, vec3 normal, vec3 world_position, vec3 view_direction, vec3 albedo) {
+vec3 calculate_point_light(PointLight light, vec3 normal, vec3 world_position, vec3 view_direction, vec3 diffuse_color) {
   const vec3 light_direction = normalize(light.position - world_position);
   const vec3 halfway_direction = normalize(light_direction + view_direction);
 
@@ -71,7 +71,7 @@ vec3 calculate_point_light(PointLight light, vec3 normal, vec3 world_position, v
 
   const vec3 radiance = light.color * light.intensity * attenuation;
 
-  const vec3 diffuse = radiance * diffuse_factor * albedo;
+  const vec3 diffuse = radiance * diffuse_factor * diffuse_color;
   const vec3 specular = radiance * specular_factor;
 
   return diffuse + specular;
@@ -82,15 +82,15 @@ void main() {
 
   const vec3 view_direction = normalize(u_camera_position - v_world_position);
 
-  const vec3 albedo = texture(u_diffuse_texture, v_uv).rgb;
+  const vec3 diffuse_color = texture(u_diffuse_texture, v_uv).rgb;
 
-  vec3 color = u_ambient_light * albedo;
+  vec3 color = u_ambient_light * diffuse_color;
 
   for(int i = 0; i < u_directional_light_count; i++) {
-    color += calculate_directional_light(u_directional_lights[i], world_normal, view_direction, albedo);
+    color += calculate_directional_light(u_directional_lights[i], world_normal, view_direction, diffuse_color);
   }
   for(int i = 0; i < u_point_light_count; i++) {
-    color += calculate_point_light(u_point_lights[i], world_normal, v_world_position, view_direction, albedo);
+    color += calculate_point_light(u_point_lights[i], world_normal, v_world_position, view_direction, diffuse_color);
   }
 
   f_color = vec4(color, 1.0);
