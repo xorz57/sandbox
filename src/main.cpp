@@ -35,6 +35,7 @@ using platform::Renderer;
 using platform::Texture;
 using platform::Window;
 
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 int main() {
   if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
     spdlog::error("SDL: failed to initialize: {}.", SDL_GetError());
@@ -65,10 +66,15 @@ int main() {
 
   Renderer::SetMultisampling(true);
 
-  const MeshData mesh_data{primitives::MakeCube()};
+  const MeshData cube_mesh_data{primitives::MakeCube()};
+  auto cube_mesh{Mesh::Create(cube_mesh_data.vertices, cube_mesh_data.elements)};
+  if (!cube_mesh) {
+    return EXIT_FAILURE;
+  }
 
-  auto mesh{Mesh::Create(mesh_data.vertices, mesh_data.elements)};
-  if (!mesh) {
+  const MeshData plane_mesh_data{primitives::MakePlane()};
+  auto plane_mesh{Mesh::Create(plane_mesh_data.vertices, plane_mesh_data.elements)};
+  if (!plane_mesh) {
     return EXIT_FAILURE;
   }
 
@@ -178,11 +184,10 @@ int main() {
 
     {
       glm::mat4 model{glm::mat4{1.0F}};
-      model = glm::translate(model, {0.0F, -0.5F, 0.0F});
-      model = glm::scale(model, {8.0F, 1.0F, 8.0F});
+      model = glm::scale(model, {10.0F, 1.0F, 10.0F});
       lit_program->SetUniform("u_model", model);
       lit_program->SetUniform("u_normal_matrix", glm::transpose(glm::inverse(glm::mat3{model})));
-      mesh->Draw();
+      plane_mesh->Draw();
     }
 
     {
@@ -192,7 +197,7 @@ int main() {
       model = glm::scale(model, {1.0F, 1.0F, 1.0F});
       lit_program->SetUniform("u_model", model);
       lit_program->SetUniform("u_normal_matrix", glm::transpose(glm::inverse(glm::mat3{model})));
-      mesh->Draw();
+      cube_mesh->Draw();
     }
 
     unlit_program->Use();
@@ -204,7 +209,7 @@ int main() {
       model = glm::translate(model, point_lights.at(i).position);
       unlit_program->SetUniform("u_model", model);
       unlit_program->SetUniform("u_color", point_lights.at(i).color);
-      mesh->Draw();
+      cube_mesh->Draw();
     }
 
     Context::SwapBuffers(window);
