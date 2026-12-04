@@ -159,10 +159,6 @@ std::optional<Program> Program::Create(const std::filesystem::path &vs_path, con
   return program;
 }
 
-std::optional<Program> Program::Create(const std::filesystem::path &path) {
-  return Create(std::filesystem::path{path} += ".vert.glsl", std::filesystem::path{path} += ".frag.glsl");
-}
-
 void Program::Use() const {
   assert(m_handle != 0);
   glUseProgram(m_handle);

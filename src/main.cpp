@@ -83,12 +83,12 @@ int main() {
     return EXIT_FAILURE;
   }
 
-  auto lit_program{Program::Create(assets / "shaders/lit")};
+  auto lit_program{Program::Create(assets / "shaders/lit.vert.glsl", assets / "shaders/lit.frag.glsl")};
   if (!lit_program.has_value()) {
     return EXIT_FAILURE;
   }
 
-  auto unlit_program{Program::Create(assets / "shaders/unlit")};
+  auto unlit_program{Program::Create(assets / "shaders/unlit.vert.glsl", assets / "shaders/unlit.frag.glsl")};
   if (!unlit_program.has_value()) {
     return EXIT_FAILURE;
   }
