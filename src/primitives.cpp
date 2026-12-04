@@ -68,52 +68,38 @@ MeshData MakePlane() {
 }
 
 MeshData MakeCube() {
-  // clang-format off
-  return MeshData{
-      .vertices =
-          {
-              // +z Front
-              {.position = {-0.5F, -0.5F,  0.5F}, .normal = { 0.0F,  0.0F,  1.0F}, .uv = { 0.0F,  0.0F}},
-              {.position = { 0.5F, -0.5F,  0.5F}, .normal = { 0.0F,  0.0F,  1.0F}, .uv = { 1.0F,  0.0F}},
-              {.position = { 0.5F,  0.5F,  0.5F}, .normal = { 0.0F,  0.0F,  1.0F}, .uv = { 1.0F,  1.0F}},
-              {.position = {-0.5F,  0.5F,  0.5F}, .normal = { 0.0F,  0.0F,  1.0F}, .uv = { 0.0F,  1.0F}},
-              // -z Back
-              {.position = { 0.5F, -0.5F, -0.5F}, .normal = { 0.0F,  0.0F, -1.0F}, .uv = { 0.0F,  0.0F}},
-              {.position = {-0.5F, -0.5F, -0.5F}, .normal = { 0.0F,  0.0F, -1.0F}, .uv = { 1.0F,  0.0F}},
-              {.position = {-0.5F,  0.5F, -0.5F}, .normal = { 0.0F,  0.0F, -1.0F}, .uv = { 1.0F,  1.0F}},
-              {.position = { 0.5F,  0.5F, -0.5F}, .normal = { 0.0F,  0.0F, -1.0F}, .uv = { 0.0F,  1.0F}},
-              // -x Left
-              {.position = {-0.5F, -0.5F, -0.5F}, .normal = {-1.0F,  0.0F,  0.0F}, .uv = { 0.0F,  0.0F}},
-              {.position = {-0.5F, -0.5F,  0.5F}, .normal = {-1.0F,  0.0F,  0.0F}, .uv = { 1.0F,  0.0F}},
-              {.position = {-0.5F,  0.5F,  0.5F}, .normal = {-1.0F,  0.0F,  0.0F}, .uv = { 1.0F,  1.0F}},
-              {.position = {-0.5F,  0.5F, -0.5F}, .normal = {-1.0F,  0.0F,  0.0F}, .uv = { 0.0F,  1.0F}},
-              // +x Right
-              {.position = { 0.5F, -0.5F,  0.5F}, .normal = { 1.0F,  0.0F,  0.0F}, .uv = { 0.0F,  0.0F}},
-              {.position = { 0.5F, -0.5F, -0.5F}, .normal = { 1.0F,  0.0F,  0.0F}, .uv = { 1.0F,  0.0F}},
-              {.position = { 0.5F,  0.5F, -0.5F}, .normal = { 1.0F,  0.0F,  0.0F}, .uv = { 1.0F,  1.0F}},
-              {.position = { 0.5F,  0.5F,  0.5F}, .normal = { 1.0F,  0.0F,  0.0F}, .uv = { 0.0F,  1.0F}},
-              // +y Top
-              {.position = {-0.5F,  0.5F,  0.5F}, .normal = { 0.0F,  1.0F,  0.0F}, .uv = { 0.0F,  0.0F}},
-              {.position = { 0.5F,  0.5F,  0.5F}, .normal = { 0.0F,  1.0F,  0.0F}, .uv = { 1.0F,  0.0F}},
-              {.position = { 0.5F,  0.5F, -0.5F}, .normal = { 0.0F,  1.0F,  0.0F}, .uv = { 1.0F,  1.0F}},
-              {.position = {-0.5F,  0.5F, -0.5F}, .normal = { 0.0F,  1.0F,  0.0F}, .uv = { 0.0F,  1.0F}},
-              // -y Bottom
-              {.position = {-0.5F, -0.5F, -0.5F}, .normal = { 0.0F, -1.0F,  0.0F}, .uv = { 0.0F,  0.0F}},
-              {.position = { 0.5F, -0.5F, -0.5F}, .normal = { 0.0F, -1.0F,  0.0F}, .uv = { 1.0F,  0.0F}},
-              {.position = { 0.5F, -0.5F,  0.5F}, .normal = { 0.0F, -1.0F,  0.0F}, .uv = { 1.0F,  1.0F}},
-              {.position = {-0.5F, -0.5F,  0.5F}, .normal = { 0.0F, -1.0F,  0.0F}, .uv = { 0.0F,  1.0F}},
-          },
-      .elements =
-          {
-               0,  1,  2,  2,  3,  0, // +z Front
-               4,  5,  6,  6,  7,  4, // -z Back
-               8,  9, 10, 10, 11,  8, // -x Left
-              12, 13, 14, 14, 15, 12, // +x Right
-              16, 17, 18, 18, 19, 16, // +y Top
-              20, 21, 22, 22, 23, 20, // -y Bottom
-          },
+  MeshData cube;
+  cube.vertices.reserve(24);
+  cube.elements.reserve(36);
+
+  const auto unit = [](u32 axis) {
+    return glm::vec3{axis == 0 ? 1.0F : 0.0F, axis == 1 ? 1.0F : 0.0F, axis == 2 ? 1.0F : 0.0F};
   };
-  // clang-format on
+
+  for (u32 axis{}; axis < 3; ++axis) {
+    for (const f32 sign : {1.0F, -1.0F}) {
+      const glm::vec3 normal{unit(axis) * sign};
+      const glm::vec3 up{axis == 1 ? unit(2) * -sign : unit(1)};
+      const glm::vec3 right{glm::cross(up, normal)};
+
+      const auto base{static_cast<u32>(cube.vertices.size())};
+      for (u32 y{}; y <= 1; ++y) {
+        for (u32 x{}; x <= 1; ++x) {
+          const auto u{static_cast<f32>(x)};
+          const auto v{static_cast<f32>(y)};
+          cube.vertices.push_back({
+              .position = (normal * 0.5F) + (right * (u - 0.5F)) + (up * (v - 0.5F)),
+              .normal = normal,
+              .uv = {u, v},
+          });
+        }
+      }
+
+      cube.elements.insert(cube.elements.end(), {base, base + 1, base + 3, base + 3, base + 2, base});
+    }
+  }
+
+  return cube;
 }
 
 } // namespace primitives

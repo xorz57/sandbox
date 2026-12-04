@@ -93,7 +93,7 @@ int main() {
     return EXIT_FAILURE;
   }
 
-  const glm::vec3 ambient_light{0.03F, 0.03F, 0.03F};
+  const glm::vec3 ambient_light{0.02F, 0.02F, 0.02F};
 
   const std::vector<PointLight> point_lights{
       PointLight{
