@@ -48,7 +48,7 @@ int main() {
     spdlog::error("SDL: failed to get base path: {}.", SDL_GetError());
     return EXIT_FAILURE;
   }
-  const std::filesystem::path assets_dir{std::filesystem::path{base_path} / "assets"};
+  const std::filesystem::path assets{std::filesystem::path{base_path} / "assets"};
 
   auto window{Window::Create("sandbox", 1'280, 720)};
   if (!window) {
@@ -78,17 +78,17 @@ int main() {
     return EXIT_FAILURE;
   }
 
-  auto diffuse_texture{Texture::Create(assets_dir / "textures/checkerboard.png", Texture::ColorSpace::SRGB)};
+  auto diffuse_texture{Texture::Create(assets / "textures/checkerboard.png", Texture::ColorSpace::SRGB)};
   if (!diffuse_texture.has_value()) {
     return EXIT_FAILURE;
   }
 
-  auto lit_program{Program::Create(assets_dir / "shaders/lit")};
+  auto lit_program{Program::Create(assets / "shaders/lit")};
   if (!lit_program.has_value()) {
     return EXIT_FAILURE;
   }
 
-  auto unlit_program{Program::Create(assets_dir / "shaders/unlit")};
+  auto unlit_program{Program::Create(assets / "shaders/unlit")};
   if (!unlit_program.has_value()) {
     return EXIT_FAILURE;
   }
