@@ -2,7 +2,7 @@
 
 #include <glm/glm.hpp>
 
-#include "types.hpp"
+#include "core/types.hpp"
 
 namespace platform {
 

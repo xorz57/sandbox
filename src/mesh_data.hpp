@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "types.hpp"
+#include "core/types.hpp"
 #include "vertex.hpp"
 
 struct MeshData final {

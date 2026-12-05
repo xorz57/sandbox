@@ -3,7 +3,7 @@
 #include <glad/gl.h>
 #include <spdlog/spdlog.h>
 
-#include "types.hpp"
+#include "core/types.hpp"
 
 namespace platform {
 

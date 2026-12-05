@@ -15,6 +15,8 @@
 #include <vector>
 
 #include "camera.hpp"
+#include "core/scope_exit.hpp"
+#include "core/types.hpp"
 #include "directional_light.hpp"
 #include "mesh_data.hpp"
 #include "platform/context.hpp"
@@ -25,8 +27,6 @@
 #include "platform/window.hpp"
 #include "point_light.hpp"
 #include "primitives.hpp"
-#include "scope_exit.hpp"
-#include "types.hpp"
 
 using platform::Context;
 using platform::Mesh;

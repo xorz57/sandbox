@@ -2,7 +2,7 @@
 
 #include <glm/glm.hpp>
 
-#include "types.hpp"
+#include "core/types.hpp"
 
 struct DirectionalLight final {
   glm::vec3 direction{}; // 12 Bytes

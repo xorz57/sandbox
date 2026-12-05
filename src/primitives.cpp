@@ -1,7 +1,7 @@
 #include "primitives.hpp"
 
+#include "core/types.hpp"
 #include "mesh_data.hpp"
-#include "types.hpp"
 
 namespace primitives {
 

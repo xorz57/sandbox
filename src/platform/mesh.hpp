@@ -3,7 +3,7 @@
 #include <optional>
 #include <span>
 
-#include "types.hpp"
+#include "core/types.hpp"
 #include "vertex.hpp"
 
 namespace platform {

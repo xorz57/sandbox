@@ -8,9 +8,9 @@
 #include <optional>
 #include <utility>
 
+#include "core/scope_exit.hpp"
+#include "core/types.hpp"
 #include "platform/window.hpp"
-#include "scope_exit.hpp"
-#include "types.hpp"
 
 namespace platform {
 

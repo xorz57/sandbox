@@ -4,8 +4,8 @@
 
 #include <optional>
 
+#include "core/types.hpp"
 #include "platform/window.hpp"
-#include "types.hpp"
 
 namespace platform {
 

@@ -4,7 +4,7 @@
 
 #include <cstddef>
 
-#include "types.hpp"
+#include "core/types.hpp"
 
 struct PointLight final {
   glm::vec3 position{}; // 12 Bytes

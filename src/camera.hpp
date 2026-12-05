@@ -4,7 +4,7 @@
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include "types.hpp"
+#include "core/types.hpp"
 
 struct Camera final {
   glm::vec3 position{};
