@@ -48,7 +48,8 @@ int main() {
     spdlog::error("SDL: failed to get base path: {}.", SDL_GetError());
     return EXIT_FAILURE;
   }
-  const std::filesystem::path assets{std::filesystem::path{base_path} / "assets"};
+
+  const auto assets{std::filesystem::path{base_path} / "assets"};
 
   auto window{Window::Create("sandbox", 1'280, 720)};
   if (!window) {
@@ -126,7 +127,6 @@ int main() {
     const f32 time{static_cast<f32>(SDL_GetTicks()) / SDL_MS_PER_SECOND};
 
     SDL_Event event{};
-#pragma region ProcessEvents
     while (SDL_PollEvent(&event)) {
       switch (event.type) {
       case SDL_EVENT_QUIT:
@@ -141,7 +141,6 @@ int main() {
         break;
       }
     }
-#pragma endregion ProcessEvents
 
     const auto [w, h]{window->GetSize()};
 
