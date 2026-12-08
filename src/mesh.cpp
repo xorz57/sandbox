@@ -43,17 +43,17 @@ std::optional<Mesh> Mesh::Create(std::span<const Vertex> vertices, std::span<con
 
   vertex_array->SetAttribute({
       .location = 0,
-      .component_count = 3,
+      .format = VertexArray::Attribute::Format::F32x3,
       .offset = static_cast<u32>(offsetof(Vertex, position)),
   });
   vertex_array->SetAttribute({
       .location = 1,
-      .component_count = 3,
+      .format = VertexArray::Attribute::Format::F32x3,
       .offset = static_cast<u32>(offsetof(Vertex, normal)),
   });
   vertex_array->SetAttribute({
       .location = 2,
-      .component_count = 2,
+      .format = VertexArray::Attribute::Format::F32x2,
       .offset = static_cast<u32>(offsetof(Vertex, uv)),
   });
 

@@ -11,21 +11,27 @@ class Buffer;
 class VertexArray final {
 public:
   struct Attribute {
-    enum class Type : u8 {
-      F32,
-      I8,
-      I16,
-      I32,
-      U8,
-      U16,
-      U32,
+    enum class Format : u8 {
+      F32x1,
+      F32x2,
+      F32x3,
+      F32x4,
+      I32x1,
+      I32x2,
+      I32x3,
+      I32x4,
+      U32x1,
+      U32x2,
+      U32x3,
+      U32x4,
+      U8x4,
+      NormU8x4,
+      NormU16x4,
     };
 
     u32 location{};
     u32 binding_index{};
-    i32 component_count{};
-    Type type{Type::F32};
-    bool normalized{false};
+    Format format{Format::F32x1};
     u32 offset{};
   };
 
