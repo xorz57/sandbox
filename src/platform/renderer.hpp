@@ -13,7 +13,11 @@ public:
   enum class PrimitiveType : u8 {
     Points,
     Lines,
+    LineStrip,
+    LineLoop,
     Triangles,
+    TriangleStrip,
+    TriangleFan,
   };
 
   enum class IndexType : u8 {

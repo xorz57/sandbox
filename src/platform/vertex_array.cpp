@@ -14,7 +14,34 @@ namespace platform {
 
 namespace {
 
+[[nodiscard]] std::optional<GLenum> ToGLType(VertexArray::Attribute::Type type) {
+  switch (type) {
+    using enum VertexArray::Attribute::Type;
+  case F32:
+    return GL_FLOAT;
+  case I8:
+    return GL_BYTE;
+  case I16:
+    return GL_SHORT;
+  case I32:
+    return GL_INT;
+  case U8:
+    return GL_UNSIGNED_BYTE;
+  case U16:
+    return GL_UNSIGNED_SHORT;
+  case U32:
+    return GL_UNSIGNED_INT;
+  }
+  spdlog::error("VertexArray: invalid attribute type.");
+  return std::nullopt;
+}
+
 [[nodiscard]] bool SetAttributeFormat(u32 handle, const VertexArray::Attribute &attribute) {
+  const auto gl_type{ToGLType(attribute.type)};
+  if (!gl_type) {
+    return false;
+  }
+
   const u32 location{attribute.location};
   const i32 component_count{attribute.component_count};
   const auto normalized{static_cast<GLboolean>(attribute.normalized ? GL_TRUE : GL_FALSE)};
@@ -23,16 +50,26 @@ namespace {
   switch (attribute.type) {
     using enum VertexArray::Attribute::Type;
   case F32:
-    glVertexArrayAttribFormat(handle, location, component_count, GL_FLOAT, normalized, offset);
+    if (attribute.normalized) {
+      spdlog::error("VertexArray: floating-point attributes cannot be normalized.");
+      return false;
+    }
+    glVertexArrayAttribFormat(handle, location, component_count, *gl_type, GL_FALSE, offset);
     return true;
+  case I8:
+  case I16:
   case I32:
-    glVertexArrayAttribIFormat(handle, location, component_count, GL_INT, offset);
-    return true;
+  case U8:
+  case U16:
   case U32:
-    glVertexArrayAttribIFormat(handle, location, component_count, GL_UNSIGNED_INT, offset);
+    // Integer types are converted to float in the shader only when normalized.
+    if (attribute.normalized) {
+      glVertexArrayAttribFormat(handle, location, component_count, *gl_type, normalized, offset);
+    } else {
+      glVertexArrayAttribIFormat(handle, location, component_count, *gl_type, offset);
+    }
     return true;
   }
-  spdlog::error("VertexArray: invalid attribute type.");
   return false;
 }
 

@@ -27,8 +27,16 @@ void SetCapability(u32 capability, bool enabled) {
     return GL_POINTS;
   case Lines:
     return GL_LINES;
+  case LineStrip:
+    return GL_LINE_STRIP;
+  case LineLoop:
+    return GL_LINE_LOOP;
   case Triangles:
     return GL_TRIANGLES;
+  case TriangleStrip:
+    return GL_TRIANGLE_STRIP;
+  case TriangleFan:
+    return GL_TRIANGLE_FAN;
   }
   spdlog::error("Renderer: invalid primitive type.");
   return std::nullopt;

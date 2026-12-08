@@ -13,7 +13,11 @@ public:
   struct Attribute {
     enum class Type : u8 {
       F32,
+      I8,
+      I16,
       I32,
+      U8,
+      U16,
       U32,
     };
 
