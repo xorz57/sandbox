@@ -38,7 +38,7 @@ std::optional<Mesh> Mesh::Create(std::span<const Vertex> vertices, std::span<con
     return std::nullopt;
   }
 
-  vertex_array->SetVertexBuffer(0, *vertex_buffer, static_cast<i32>(sizeof(Vertex)));
+  vertex_array->SetVertexBuffer(0, *vertex_buffer, 0, static_cast<i32>(sizeof(Vertex)));
   vertex_array->SetIndexBuffer(*index_buffer);
 
   vertex_array->SetAttribute({
