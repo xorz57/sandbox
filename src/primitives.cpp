@@ -15,7 +15,7 @@ MeshData MakeTriangle() {
               {.position = { 0.5F, -0.5F,  0.0F}, .normal = { 0.0F,  0.0F,  1.0F}, .uv = { 1.0F,  0.0F}},
               {.position = { 0.0F,  0.5F,  0.0F}, .normal = { 0.0F,  0.0F,  1.0F}, .uv = { 0.5F,  1.0F}},
           },
-      .elements = {0, 1, 2}, // +z Front
+      .indices = {0, 1, 2}, // +z Front
   };
   // clang-format on
 }
@@ -31,7 +31,7 @@ MeshData MakeQuad() {
               {.position = { 0.5F,  0.5F,  0.0F}, .normal = { 0.0F,  0.0F,  1.0F}, .uv = { 1.0F,  1.0F}},
               {.position = {-0.5F,  0.5F,  0.0F}, .normal = { 0.0F,  0.0F,  1.0F}, .uv = { 0.0F,  1.0F}},
           },
-      .elements = {0, 1, 2, 2, 3, 0}, // +z Front
+      .indices = {0, 1, 2, 2, 3, 0}, // +z Front
   };
   // clang-format on
 }
@@ -42,7 +42,7 @@ MeshData MakePlane() {
 
   MeshData plane;
   plane.vertices.reserve(static_cast<usize>(stride) * stride);
-  plane.elements.reserve(static_cast<usize>(segments) * segments * 6);
+  plane.indices.reserve(static_cast<usize>(segments) * segments * 6);
 
   for (u32 z{}; z <= segments; ++z) {
     for (u32 x{}; x <= segments; ++x) {
@@ -60,7 +60,7 @@ MeshData MakePlane() {
       const u32 tr{tl + 1};
       const u32 bl{tl + stride};
       const u32 br{bl + 1};
-      plane.elements.insert(plane.elements.end(), {tl, tr, br, br, bl, tl});
+      plane.indices.insert(plane.indices.end(), {tl, tr, br, br, bl, tl});
     }
   }
 
@@ -70,7 +70,7 @@ MeshData MakePlane() {
 MeshData MakeCube() {
   MeshData cube;
   cube.vertices.reserve(24);
-  cube.elements.reserve(36);
+  cube.indices.reserve(36);
 
   const auto unit = [](u32 axis) {
     return glm::vec3{axis == 0 ? 1.0F : 0.0F, axis == 1 ? 1.0F : 0.0F, axis == 2 ? 1.0F : 0.0F};
@@ -95,7 +95,7 @@ MeshData MakeCube() {
         }
       }
 
-      cube.elements.insert(cube.elements.end(), {base, base + 1, base + 3, base + 3, base + 2, base});
+      cube.indices.insert(cube.indices.end(), {base, base + 1, base + 3, base + 3, base + 2, base});
     }
   }
 

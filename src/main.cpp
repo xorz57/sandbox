@@ -18,9 +18,9 @@
 #include "core/scope_exit.hpp"
 #include "core/types.hpp"
 #include "directional_light.hpp"
+#include "mesh.hpp"
 #include "mesh_data.hpp"
 #include "platform/context.hpp"
-#include "platform/mesh.hpp"
 #include "platform/program.hpp"
 #include "platform/renderer.hpp"
 #include "platform/texture.hpp"
@@ -29,7 +29,6 @@
 #include "primitives.hpp"
 
 using platform::Context;
-using platform::Mesh;
 using platform::Program;
 using platform::Renderer;
 using platform::Texture;
@@ -68,29 +67,29 @@ int main() {
   Renderer::SetMultisampling(true);
 
   const MeshData cube_mesh_data{primitives::MakeCube()};
-  auto cube_mesh{Mesh::Create(cube_mesh_data.vertices, cube_mesh_data.elements)};
+  auto cube_mesh{Mesh::Create(cube_mesh_data.vertices, cube_mesh_data.indices)};
   if (!cube_mesh) {
     return EXIT_FAILURE;
   }
 
   const MeshData plane_mesh_data{primitives::MakePlane()};
-  auto plane_mesh{Mesh::Create(plane_mesh_data.vertices, plane_mesh_data.elements)};
+  auto plane_mesh{Mesh::Create(plane_mesh_data.vertices, plane_mesh_data.indices)};
   if (!plane_mesh) {
     return EXIT_FAILURE;
   }
 
   auto diffuse_texture{Texture::Create(assets / "textures/checkerboard.png", Texture::ColorSpace::SRGB)};
-  if (!diffuse_texture.has_value()) {
+  if (!diffuse_texture) {
     return EXIT_FAILURE;
   }
 
   auto lit_program{Program::Create(assets / "shaders/lit.vert.glsl", assets / "shaders/lit.frag.glsl")};
-  if (!lit_program.has_value()) {
+  if (!lit_program) {
     return EXIT_FAILURE;
   }
 
   auto unlit_program{Program::Create(assets / "shaders/unlit.vert.glsl", assets / "shaders/unlit.frag.glsl")};
-  if (!unlit_program.has_value()) {
+  if (!unlit_program) {
     return EXIT_FAILURE;
   }
 
@@ -142,17 +141,17 @@ int main() {
       }
     }
 
-    const auto [w, h]{window->GetSize()};
+    const auto [width, height]{window->GetSize()};
 
     Renderer::SetFaceCulling(true);
     Renderer::SetDepthTesting(true);
     Renderer::SetFramebufferSRGB(true);
 
-    Renderer::SetViewport(0, 0, w, h);
+    Renderer::SetViewport(0, 0, width, height);
     Renderer::SetClearColor({0.0F, 0.0F, 0.0F, 1.0F});
     Renderer::Clear();
 
-    const f32 aspect_ratio{static_cast<f32>(w) / static_cast<f32>(h)};
+    const f32 aspect_ratio{static_cast<f32>(width) / static_cast<f32>(height)};
 
     const glm::mat4 view{camera.ComputeViewMatrix()};
     const glm::mat4 projection{camera.ComputeProjectionMatrix(aspect_ratio)};

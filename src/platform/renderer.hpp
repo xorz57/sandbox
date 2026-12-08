@@ -6,8 +6,22 @@
 
 namespace platform {
 
+class VertexArray;
+
 class Renderer final {
 public:
+  enum class PrimitiveType : u8 {
+    Points,
+    Lines,
+    Triangles,
+  };
+
+  enum class IndexType : u8 {
+    U8,
+    U16,
+    U32,
+  };
+
   enum class CullFace : u8 {
     Front,
     Back,
@@ -38,6 +52,9 @@ public:
   static void SetFramebufferSRGB(bool enabled);
 
   static void Clear();
+
+  static void
+  DrawIndexed(const VertexArray &vertex_array, PrimitiveType primitive_type, IndexType index_type, i32 index_count);
 };
 
 } // namespace platform

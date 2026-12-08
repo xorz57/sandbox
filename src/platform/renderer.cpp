@@ -3,7 +3,10 @@
 #include <glad/gl.h>
 #include <spdlog/spdlog.h>
 
+#include <optional>
+
 #include "core/types.hpp"
+#include "vertex_array.hpp"
 
 namespace platform {
 
@@ -15,6 +18,34 @@ void SetCapability(u32 capability, bool enabled) {
   } else {
     glDisable(capability);
   }
+}
+
+[[nodiscard]] std::optional<u32> ToGLPrimitiveType(Renderer::PrimitiveType primitive_type) {
+  switch (primitive_type) {
+    using enum Renderer::PrimitiveType;
+  case Points:
+    return GL_POINTS;
+  case Lines:
+    return GL_LINES;
+  case Triangles:
+    return GL_TRIANGLES;
+  }
+  spdlog::error("Renderer: invalid primitive type.");
+  return std::nullopt;
+}
+
+[[nodiscard]] std::optional<u32> ToGLIndexType(Renderer::IndexType index_type) {
+  switch (index_type) {
+    using enum Renderer::IndexType;
+  case U8:
+    return GL_UNSIGNED_BYTE;
+  case U16:
+    return GL_UNSIGNED_SHORT;
+  case U32:
+    return GL_UNSIGNED_INT;
+  }
+  spdlog::error("Renderer: invalid index type.");
+  return std::nullopt;
 }
 
 } // namespace
@@ -66,5 +97,23 @@ void Renderer::SetDepthTesting(bool enabled) { SetCapability(GL_DEPTH_TEST, enab
 void Renderer::SetFramebufferSRGB(bool enabled) { SetCapability(GL_FRAMEBUFFER_SRGB, enabled); }
 
 void Renderer::Clear() { glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); }
+
+void Renderer::DrawIndexed(const VertexArray &vertex_array,
+                           PrimitiveType primitive_type,
+                           IndexType index_type,
+                           i32 index_count) {
+  const auto mode{ToGLPrimitiveType(primitive_type)};
+  if (!mode) {
+    return;
+  }
+
+  const auto type{ToGLIndexType(index_type)};
+  if (!type) {
+    return;
+  }
+
+  vertex_array.Bind();
+  glDrawElements(*mode, index_count, *type, nullptr);
+}
 
 } // namespace platform

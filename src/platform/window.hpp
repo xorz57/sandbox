@@ -19,24 +19,24 @@ public:
   Window &operator=(const Window &) = delete;
   Window &operator=(Window &&other) noexcept;
 
-  [[nodiscard]] static std::optional<Window> Create(const char *title, i32 w, i32 h);
+  [[nodiscard]] static std::optional<Window> Create(const char *title, i32 width, i32 height);
 
   void Show();
 
-  void SetFullscreen(bool fullscreen);
+  void SetFullscreen(bool enabled);
 
   void ToggleFullscreen();
 
   [[nodiscard]] std::pair<i32, i32> GetSize() const;
 
-  [[nodiscard]] SDL_Window *GetWindow() const;
+  [[nodiscard]] SDL_Window *GetHandle() const;
 
 private:
-  explicit Window(SDL_Window *window);
+  explicit Window(SDL_Window *handle);
 
   void Reset();
 
-  SDL_Window *m_window;
+  SDL_Window *m_handle;
 };
 
 } // namespace platform

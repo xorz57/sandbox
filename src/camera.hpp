@@ -9,7 +9,7 @@
 struct Camera final {
   glm::vec3 position{};
   glm::quat orientation{1.0F, 0.0F, 0.0F, 0.0F};
-  f32 yfov{glm::pi<float>() / 3.0F};
+  f32 yfov{glm::pi<f32>() / 3.0F};
   f32 znear{0.1F};
   f32 zfar{100.0F};
 

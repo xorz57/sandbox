@@ -25,13 +25,15 @@ target_include_directories(${PROJECT_NAME} PUBLIC src)
 target_sources(
   ${PROJECT_NAME}
   PRIVATE src/main.cpp
+          src/platform/buffer.cpp
           src/platform/context.cpp
-          src/platform/mesh.cpp
           src/platform/program.cpp
           src/platform/renderer.cpp
           src/platform/texture.cpp
+          src/platform/vertex_array.cpp
           src/platform/window.cpp
           src/camera.cpp
+          src/mesh.cpp
           src/primitives.cpp)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE glad::glad)

@@ -19,7 +19,7 @@ glm::mat4 Camera::ComputeProjectionMatrix(f32 aspect_ratio) const {
 
 glm::mat4 Camera::ComputeViewMatrix() const {
   const glm::quat normalized_orientation{glm::normalize(orientation)};
-  const glm::vec3 front{normalized_orientation * world_forward};
+  const glm::vec3 forward{normalized_orientation * world_forward};
   const glm::vec3 up{normalized_orientation * world_up};
-  return glm::lookAt(position, position + front, up);
+  return glm::lookAt(position, position + forward, up);
 }

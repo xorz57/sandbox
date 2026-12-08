@@ -41,10 +41,10 @@ Texture &Texture::operator=(Texture &&other) noexcept {
 std::optional<Texture> Texture::Create(const std::filesystem::path &path, ColorSpace color_space) {
   stbi_set_flip_vertically_on_load(1);
 
-  i32 w{};
-  i32 h{};
-  i32 n{};
-  stbi_uc *pixels{stbi_load(path.string().c_str(), &w, &h, &n, 0)};
+  i32 width{};
+  i32 height{};
+  i32 channel_count{};
+  stbi_uc *pixels{stbi_load(path.string().c_str(), &width, &height, &channel_count, 0)};
   if (pixels == nullptr) {
     spdlog::error("Texture: failed to load '{}': {}.", path.string(), stbi_failure_reason());
     return std::nullopt;
@@ -53,8 +53,8 @@ std::optional<Texture> Texture::Create(const std::filesystem::path &path, ColorS
 
   i32 max_texture_size{};
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_texture_size);
-  if (w > max_texture_size || h > max_texture_size) {
-    spdlog::error("Texture: size {}x{} exceeds the maximum supported size of {}.", w, h, max_texture_size);
+  if (width > max_texture_size || height > max_texture_size) {
+    spdlog::error("Texture: size {}x{} exceeds the maximum supported size of {}.", width, height, max_texture_size);
     return std::nullopt;
   }
 
@@ -62,7 +62,7 @@ std::optional<Texture> Texture::Create(const std::filesystem::path &path, ColorS
 
   const bool srgb{color_space == ColorSpace::SRGB};
 
-  switch (n) {
+  switch (channel_count) {
   case 1:
     pixel_format.internal_format = GL_R8;
     pixel_format.format = GL_RED;
@@ -84,6 +84,7 @@ std::optional<Texture> Texture::Create(const std::filesystem::path &path, ColorS
     pixel_format.type = GL_UNSIGNED_BYTE;
     break;
   default:
+    spdlog::error("Texture: unsupported channel count {} in '{}'.", channel_count, path.string());
     return std::nullopt;
   }
 
@@ -94,14 +95,14 @@ std::optional<Texture> Texture::Create(const std::filesystem::path &path, ColorS
     return std::nullopt;
   }
 
-  glTextureStorage2D(handle, 1, pixel_format.internal_format, w, h);
+  glTextureStorage2D(handle, 1, pixel_format.internal_format, width, height);
 
   i32 previous_unpack_alignment{};
   glGetIntegerv(GL_UNPACK_ALIGNMENT, &previous_unpack_alignment);
 
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-  glTextureSubImage2D(handle, 0, 0, 0, w, h, pixel_format.format, pixel_format.type, pixels);
+  glTextureSubImage2D(handle, 0, 0, 0, width, height, pixel_format.format, pixel_format.type, pixels);
 
   glPixelStorei(GL_UNPACK_ALIGNMENT, previous_unpack_alignment);
 

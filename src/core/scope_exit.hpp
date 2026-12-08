@@ -20,10 +20,10 @@ public:
   ScopeExit(const ScopeExit &) = delete;
   ScopeExit(ScopeExit &&) = delete;
 
-  auto operator=(const ScopeExit &) -> ScopeExit & = delete;
-  auto operator=(ScopeExit &&) -> ScopeExit & = delete;
+  ScopeExit &operator=(const ScopeExit &) = delete;
+  ScopeExit &operator=(ScopeExit &&) = delete;
 
-  auto Release() noexcept -> void { m_active = false; }
+  void Release() noexcept { m_active = false; }
 
 private:
   F m_f;

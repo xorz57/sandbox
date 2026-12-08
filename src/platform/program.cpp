@@ -121,19 +121,19 @@ Program &Program::operator=(Program &&other) noexcept {
 
 std::optional<Program> Program::Create(const char *vs_source, const char *fs_source) {
   const auto vs_handle{CompileShader(GL_VERTEX_SHADER, vs_source)};
-  if (!vs_handle.has_value()) {
+  if (!vs_handle) {
     return std::nullopt;
   }
   ScopeExit vs_guard{[&vs_handle] { glDeleteShader(*vs_handle); }};
 
   const auto fs_handle{CompileShader(GL_FRAGMENT_SHADER, fs_source)};
-  if (!fs_handle.has_value()) {
+  if (!fs_handle) {
     return std::nullopt;
   }
   ScopeExit fs_guard{[&fs_handle] { glDeleteShader(*fs_handle); }};
 
   const auto handle{LinkProgram(*vs_handle, *fs_handle)};
-  if (!handle.has_value()) {
+  if (!handle) {
     return std::nullopt;
   }
 
@@ -142,17 +142,17 @@ std::optional<Program> Program::Create(const char *vs_source, const char *fs_sou
 
 std::optional<Program> Program::Create(const std::filesystem::path &vs_path, const std::filesystem::path &fs_path) {
   const auto vs_source{ReadFile(vs_path)};
-  if (!vs_source.has_value()) {
+  if (!vs_source) {
     return std::nullopt;
   }
 
   const auto fs_source{ReadFile(fs_path)};
-  if (!fs_source.has_value()) {
+  if (!fs_source) {
     return std::nullopt;
   }
 
   auto program{Create(vs_source->c_str(), fs_source->c_str())};
-  if (!program.has_value()) {
+  if (!program) {
     return std::nullopt;
   }
 

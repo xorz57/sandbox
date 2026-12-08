@@ -31,14 +31,14 @@ public:
 
   static void SwapBuffers(const std::optional<Window> &window);
 
-  [[nodiscard]] SDL_GLContext GetContext() const;
+  [[nodiscard]] SDL_GLContext GetHandle() const;
 
 private:
-  explicit Context(SDL_GLContext context);
+  explicit Context(SDL_GLContext handle);
 
   void Reset();
 
-  SDL_GLContext m_context;
+  SDL_GLContext m_handle;
 };
 
 } // namespace platform
