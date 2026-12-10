@@ -66,9 +66,11 @@ void Window::Show() {
 }
 
 void Window::SetFullscreen(bool enabled) {
-  if (!SDL_SetWindowFullscreen(m_handle, enabled)) {
-    spdlog::error("Window: failed to set fullscreen: {}.", SDL_GetError());
+  if (SDL_SetWindowFullscreen(m_handle, enabled)) {
+    return;
   }
+
+  spdlog::error("Window: failed to set fullscreen: {}.", SDL_GetError());
 }
 
 void Window::ToggleFullscreen() {
@@ -90,10 +92,12 @@ Window::Window(SDL_Window *handle)
     : m_handle{handle} {}
 
 void Window::Reset() {
-  if (m_handle != nullptr) {
-    SDL_DestroyWindow(m_handle);
-    m_handle = nullptr;
+  if (m_handle == nullptr) {
+    return;
   }
+
+  SDL_DestroyWindow(m_handle);
+  m_handle = nullptr;
 }
 
 } // namespace platform

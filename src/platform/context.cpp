@@ -75,9 +75,11 @@ void Context::SetVSync(VSyncMode mode) {
     return;
   }
 
-  if (!SDL_GL_SetSwapInterval(*interval)) {
-    spdlog::error("Context: failed to set vertical synchronization mode: {}.", SDL_GetError());
+  if (SDL_GL_SetSwapInterval(*interval)) {
+    return;
   }
+
+  spdlog::error("Context: failed to set vertical synchronization mode: {}.", SDL_GetError());
 }
 
 void Context::SwapBuffers(const std::optional<Window> &window) {
