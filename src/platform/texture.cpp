@@ -4,7 +4,6 @@
 #include <spdlog/spdlog.h>
 #include <stb/stb_image.h>
 
-#include <cassert>
 #include <filesystem>
 #include <optional>
 #include <utility>
@@ -116,7 +115,6 @@ std::optional<Texture> Texture::Create(const std::filesystem::path &path, ColorS
 }
 
 void Texture::Bind(u32 unit) const {
-  assert(m_handle != 0);
   glBindTextureUnit(unit, m_handle);
 }
 
