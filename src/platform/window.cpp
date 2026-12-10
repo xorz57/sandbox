@@ -50,6 +50,7 @@ std::optional<Window> Window::Create(const char *title, i32 width, i32 height) {
   }
 
   const SDL_WindowFlags flags{SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN};
+
   SDL_Window *handle{SDL_CreateWindow(title, width, height, flags)};
   if (handle == nullptr) {
     spdlog::error("Window: failed to create SDL window: {}.", SDL_GetError());
@@ -60,24 +61,21 @@ std::optional<Window> Window::Create(const char *title, i32 width, i32 height) {
 }
 
 void Window::Show() {
-  assert(m_handle != nullptr);
   SDL_SetWindowPosition(m_handle, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
   SDL_ShowWindow(m_handle);
 }
 
 void Window::SetFullscreen(bool enabled) {
-  assert(m_handle != nullptr);
-  if (!SDL_SetWindowFullscreen(m_handle, enabled)) {
-    spdlog::error("Window: failed to set fullscreen mode: {}.", SDL_GetError());
+  if (SDL_SetWindowFullscreen(m_handle, enabled)) {
+    return;
   }
+
+  spdlog::error("Window: failed to set fullscreen: {}.", SDL_GetError());
 }
 
 void Window::ToggleFullscreen() {
-  assert(m_handle != nullptr);
   const bool is_fullscreen{static_cast<bool>(SDL_GetWindowFlags(m_handle) & SDL_WINDOW_FULLSCREEN)};
-  if (!SDL_SetWindowFullscreen(m_handle, !is_fullscreen)) {
-    spdlog::error("Window: failed to set fullscreen mode: {}.", SDL_GetError());
-  }
+  SetFullscreen(!is_fullscreen);
 }
 
 std::pair<i32, i32> Window::GetSize() const {
