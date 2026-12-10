@@ -3,7 +3,6 @@
 #include <glad/gl.h>
 #include <spdlog/spdlog.h>
 
-#include <cassert>
 #include <optional>
 #include <utility>
 
@@ -38,18 +37,14 @@ std::optional<VertexArray> VertexArray::Create() {
 }
 
 void VertexArray::SetVertexBuffer(u32 binding_index, const Buffer &buffer, isize offset, i32 stride) const {
-  assert(m_handle != 0);
   glVertexArrayVertexBuffer(m_handle, binding_index, buffer.GetHandle(), offset, stride);
 }
 
 void VertexArray::SetIndexBuffer(const Buffer &buffer) const {
-  assert(m_handle != 0);
   glVertexArrayElementBuffer(m_handle, buffer.GetHandle());
 }
 
 void VertexArray::SetAttribute(const Attribute &attribute) const {
-  assert(m_handle != 0);
-
   switch (attribute.format) {
     using enum VertexArray::Attribute::Format;
   case F16x1:
@@ -206,7 +201,6 @@ void VertexArray::SetAttribute(const Attribute &attribute) const {
 }
 
 void VertexArray::Bind() const {
-  assert(m_handle != 0);
   glBindVertexArray(m_handle);
 }
 
