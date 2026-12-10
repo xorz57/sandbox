@@ -12,13 +12,7 @@ namespace platform {
 
 namespace {
 
-void SetCapability(u32 capability, bool enabled) {
-  if (enabled) {
-    glEnable(capability);
-  } else {
-    glDisable(capability);
-  }
-}
+void SetCapability(u32 capability, bool enabled) { enabled ? glEnable(capability) : glDisable(capability); }
 
 [[nodiscard]] std::optional<u32> ToGLPrimitiveType(Renderer::PrimitiveType primitive_type) {
   switch (primitive_type) {
@@ -37,9 +31,10 @@ void SetCapability(u32 capability, bool enabled) {
     return GL_TRIANGLE_STRIP;
   case TriangleFan:
     return GL_TRIANGLE_FAN;
+  default:
+    spdlog::error("Renderer: invalid primitive type.");
+    return std::nullopt;
   }
-  spdlog::error("Renderer: invalid primitive type.");
-  return std::nullopt;
 }
 
 [[nodiscard]] std::optional<u32> ToGLIndexType(Renderer::IndexType index_type) {
@@ -51,9 +46,10 @@ void SetCapability(u32 capability, bool enabled) {
     return GL_UNSIGNED_SHORT;
   case U32:
     return GL_UNSIGNED_INT;
+  default:
+    spdlog::error("Renderer: invalid index type.");
+    return std::nullopt;
   }
-  spdlog::error("Renderer: invalid index type.");
-  return std::nullopt;
 }
 
 } // namespace
@@ -81,8 +77,10 @@ void Renderer::SetCullFace(CullFace face) {
   case FrontAndBack:
     glCullFace(GL_FRONT_AND_BACK);
     return;
+  default:
+    spdlog::error("Renderer: invalid cull face.");
+    return;
   }
-  spdlog::error("Renderer: invalid cull face.");
 }
 
 void Renderer::SetFrontFace(FrontFace winding) {
@@ -94,8 +92,10 @@ void Renderer::SetFrontFace(FrontFace winding) {
   case CounterClockwise:
     glFrontFace(GL_CCW);
     return;
+  default:
+    spdlog::error("Renderer: invalid front-face winding.");
+    return;
   }
-  spdlog::error("Renderer: invalid front-face winding.");
 }
 
 void Renderer::SetWireframe(bool enabled) { glPolygonMode(GL_FRONT_AND_BACK, enabled ? GL_LINE : GL_FILL); }
@@ -121,6 +121,7 @@ void Renderer::DrawIndexed(const VertexArray &vertex_array,
   }
 
   vertex_array.Bind();
+
   glDrawElements(*mode, index_count, *type, nullptr);
 }
 
