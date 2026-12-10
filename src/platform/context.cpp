@@ -25,9 +25,10 @@ namespace {
     return 1;
   case Adaptive:
     return -1;
+  default:
+    spdlog::error("Context: invalid vertical synchronization mode.");
+    return std::nullopt;
   }
-  spdlog::error("Context: invalid vertical synchronization mode.");
-  return std::nullopt;
 }
 
 } // namespace
