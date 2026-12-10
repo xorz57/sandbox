@@ -114,9 +114,7 @@ std::optional<Texture> Texture::Create(const std::filesystem::path &path, ColorS
   return std::optional<Texture>{Texture{handle}};
 }
 
-void Texture::Bind(u32 unit) const {
-  glBindTextureUnit(unit, m_handle);
-}
+void Texture::Bind(u32 unit) const { glBindTextureUnit(unit, m_handle); }
 
 void Texture::Unbind(u32 unit) { glBindTextureUnit(unit, 0); }
 

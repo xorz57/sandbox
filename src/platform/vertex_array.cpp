@@ -200,9 +200,7 @@ void VertexArray::SetAttribute(const Attribute &attribute) const {
   glEnableVertexArrayAttrib(m_handle, attribute.location);
 }
 
-void VertexArray::Bind() const {
-  glBindVertexArray(m_handle);
-}
+void VertexArray::Bind() const { glBindVertexArray(m_handle); }
 
 u32 VertexArray::GetHandle() const { return m_handle; }
 

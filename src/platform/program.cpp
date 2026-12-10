@@ -160,9 +160,7 @@ std::optional<Program> Program::Create(const std::filesystem::path &vs_path, con
   return program;
 }
 
-void Program::Use() const {
-  glUseProgram(m_handle);
-}
+void Program::Use() const { glUseProgram(m_handle); }
 
 void Program::SetUniform(std::string_view name, f32 value) const {
   glProgramUniform1f(m_handle, GetUniformLocation(name), value);
@@ -234,7 +232,7 @@ i32 Program::GetUniformLocation(std::string_view name) const {
     return it->second;
   }
 
-  const auto [it, inserted]{m_uniform_locations.emplace(std::string{name}, -1)};
+  const auto it{m_uniform_locations.emplace(std::string{name}, -1).first};
   it->second = glGetUniformLocation(m_handle, it->first.c_str());
   if (it->second == -1) {
     spdlog::warn("Shader: uniform '{}' not found.", name);
