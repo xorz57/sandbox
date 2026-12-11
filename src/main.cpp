@@ -131,11 +131,6 @@ int main() {
       case SDL_EVENT_QUIT:
         running = false;
         break;
-      case SDL_EVENT_KEY_DOWN:
-        if (!event.key.repeat && (event.key.key == SDLK_RETURN) && static_cast<bool>(event.key.mod & SDL_KMOD_ALT)) {
-          window->ToggleFullscreen();
-        }
-        break;
       default:
         break;
       }

@@ -72,11 +72,6 @@ void Window::SetFullscreen(bool enabled) {
   spdlog::error("Window: failed to set fullscreen: {}.", SDL_GetError());
 }
 
-void Window::ToggleFullscreen() {
-  const bool is_fullscreen{static_cast<bool>(SDL_GetWindowFlags(m_handle) & SDL_WINDOW_FULLSCREEN)};
-  SetFullscreen(!is_fullscreen);
-}
-
 std::pair<i32, i32> Window::GetSize() const {
   i32 width{};
   i32 height{};
