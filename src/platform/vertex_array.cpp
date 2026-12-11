@@ -191,9 +191,6 @@ void VertexArray::SetAttribute(const Attribute &attribute) const {
   case NormU16x4:
     glVertexArrayAttribFormat(m_handle, attribute.location, 4, GL_UNSIGNED_SHORT, GL_TRUE, attribute.offset);
     break;
-  default:
-    spdlog::error("VertexArray: invalid attribute format.");
-    break;
   }
 
   glVertexArrayAttribBinding(m_handle, attribute.location, attribute.binding_index);

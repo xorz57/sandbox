@@ -16,7 +16,7 @@ namespace platform {
 
 namespace {
 
-[[nodiscard]] std::optional<i32> ToSwapInterval(Context::VSyncMode mode) {
+[[nodiscard]] i32 ToSwapInterval(Context::VSyncMode mode) {
   switch (mode) {
     using enum Context::VSyncMode;
   case Disabled:
@@ -25,10 +25,9 @@ namespace {
     return 1;
   case Adaptive:
     return -1;
-  default:
-    spdlog::error("Context: invalid vertical synchronization mode.");
-    return std::nullopt;
   }
+
+  std::unreachable();
 }
 
 } // namespace
@@ -71,12 +70,7 @@ std::optional<Context> Context::Create(const std::optional<Window> &window) {
 }
 
 void Context::SetVSync(VSyncMode mode) {
-  const auto interval{ToSwapInterval(mode)};
-  if (!interval) {
-    return;
-  }
-
-  if (SDL_GL_SetSwapInterval(*interval)) {
+  if (SDL_GL_SetSwapInterval(ToSwapInterval(mode))) {
     return;
   }
 

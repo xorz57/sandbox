@@ -1,9 +1,8 @@
 #include "renderer.hpp"
 
 #include <glad/gl.h>
-#include <spdlog/spdlog.h>
 
-#include <optional>
+#include <utility>
 
 #include "core/types.hpp"
 #include "vertex_array.hpp"
@@ -14,7 +13,7 @@ namespace {
 
 void SetCapability(u32 capability, bool enabled) { enabled ? glEnable(capability) : glDisable(capability); }
 
-[[nodiscard]] std::optional<u32> ToGLPrimitiveType(Renderer::PrimitiveType primitive_type) {
+[[nodiscard]] u32 ToGLPrimitiveType(Renderer::PrimitiveType primitive_type) {
   switch (primitive_type) {
     using enum Renderer::PrimitiveType;
   case Points:
@@ -31,13 +30,12 @@ void SetCapability(u32 capability, bool enabled) { enabled ? glEnable(capability
     return GL_TRIANGLE_STRIP;
   case TriangleFan:
     return GL_TRIANGLE_FAN;
-  default:
-    spdlog::error("Renderer: invalid primitive type.");
-    return std::nullopt;
   }
+
+  std::unreachable();
 }
 
-[[nodiscard]] std::optional<u32> ToGLIndexType(Renderer::IndexType index_type) {
+[[nodiscard]] u32 ToGLIndexType(Renderer::IndexType index_type) {
   switch (index_type) {
     using enum Renderer::IndexType;
   case U8:
@@ -46,10 +44,9 @@ void SetCapability(u32 capability, bool enabled) { enabled ? glEnable(capability
     return GL_UNSIGNED_SHORT;
   case U32:
     return GL_UNSIGNED_INT;
-  default:
-    spdlog::error("Renderer: invalid index type.");
-    return std::nullopt;
   }
+
+  std::unreachable();
 }
 
 } // namespace
@@ -77,9 +74,6 @@ void Renderer::SetFaceCullingMode(FaceCullingMode face_culling_mode) {
   case FrontAndBack:
     glCullFace(GL_FRONT_AND_BACK);
     return;
-  default:
-    spdlog::error("Renderer: invalid face culling mode.");
-    return;
   }
 }
 
@@ -91,9 +85,6 @@ void Renderer::SetWinding(Winding winding) {
     return;
   case CounterClockwise:
     glFrontFace(GL_CCW);
-    return;
-  default:
-    spdlog::error("Renderer: invalid winding.");
     return;
   }
 }
@@ -111,18 +102,11 @@ void Renderer::DrawIndexed(const VertexArray &vertex_array,
                            IndexType index_type,
                            i32 index_count) {
   const auto mode{ToGLPrimitiveType(primitive_type)};
-  if (!mode) {
-    return;
-  }
-
   const auto type{ToGLIndexType(index_type)};
-  if (!type) {
-    return;
-  }
 
   vertex_array.Bind();
 
-  glDrawElements(*mode, index_count, *type, nullptr);
+  glDrawElements(mode, index_count, type, nullptr);
 }
 
 } // namespace platform
