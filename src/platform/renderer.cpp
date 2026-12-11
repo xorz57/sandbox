@@ -65,9 +65,9 @@ void Renderer::SetMultisampling(bool enabled) { SetCapability(GL_MULTISAMPLE, en
 
 void Renderer::SetFaceCulling(bool enabled) { SetCapability(GL_CULL_FACE, enabled); }
 
-void Renderer::SetCullFace(CullFace face) {
-  switch (face) {
-    using enum CullFace;
+void Renderer::SetFaceCullingMode(FaceCullingMode face_culling_mode) {
+  switch (face_culling_mode) {
+    using enum FaceCullingMode;
   case Front:
     glCullFace(GL_FRONT);
     return;
@@ -78,14 +78,14 @@ void Renderer::SetCullFace(CullFace face) {
     glCullFace(GL_FRONT_AND_BACK);
     return;
   default:
-    spdlog::error("Renderer: invalid cull face.");
+    spdlog::error("Renderer: invalid face culling mode.");
     return;
   }
 }
 
-void Renderer::SetFrontFace(FrontFace winding) {
+void Renderer::SetWinding(Winding winding) {
   switch (winding) {
-    using enum FrontFace;
+    using enum Winding;
   case Clockwise:
     glFrontFace(GL_CW);
     return;
@@ -93,7 +93,7 @@ void Renderer::SetFrontFace(FrontFace winding) {
     glFrontFace(GL_CCW);
     return;
   default:
-    spdlog::error("Renderer: invalid front-face winding.");
+    spdlog::error("Renderer: invalid winding.");
     return;
   }
 }

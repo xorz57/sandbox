@@ -26,13 +26,13 @@ public:
     U32,
   };
 
-  enum class CullFace : u8 {
+  enum class FaceCullingMode : u8 {
     Front,
     Back,
     FrontAndBack,
   };
 
-  enum class FrontFace : u8 {
+  enum class Winding : u8 {
     Clockwise,
     CounterClockwise,
   };
@@ -45,9 +45,9 @@ public:
 
   static void SetFaceCulling(bool enabled);
 
-  static void SetCullFace(CullFace face);
+  static void SetFaceCullingMode(FaceCullingMode face_culling_mode);
 
-  static void SetFrontFace(FrontFace winding);
+  static void SetWinding(Winding winding);
 
   static void SetWireframe(bool enabled);
 
